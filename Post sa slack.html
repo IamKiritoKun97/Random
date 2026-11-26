@@ -104,30 +104,42 @@
         .main-container {
             position: relative;
             z-index: 1;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 2rem;
             padding: 1rem 2rem 2rem;
             max-width: 1400px;
             margin: 0 auto;
             width: 100%;
             height: calc(100vh - 110px);
-            align-items: stretch;
         }
 
-        .panel {
+        /* One single bubble holding both Raw Data and Live Preview */
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr 1px 1fr;
+            height: 100%;
             background: var(--panel-bg);
             backdrop-filter: blur(24px) saturate(150%);
             -webkit-backdrop-filter: blur(24px) saturate(150%);
             border: 1px solid var(--panel-border);
             border-radius: var(--radius-lg);
+            box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+            overflow: hidden;
+        }
+
+        .panel {
             padding: 1.5rem;
             display: flex;
             flex-direction: column;
             gap: 1.25rem;
-            box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.05);
             height: 100%;
+            min-height: 0;
             overflow: hidden;
+        }
+
+        /* Straight line separating the two sides */
+        .divider {
+            background: rgba(255, 255, 255, 0.14);
+            width: 1px;
+            height: 100%;
         }
 
         .panel-header {
@@ -418,6 +430,143 @@
             border-color: var(--text-primary);
         }
 
+        .status-chip.locked {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .status-chip.locked:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+        }
+
+        /* Amount inputs (Partially Used / With balance) */
+        .amount-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .amount-row:empty { display: none; }
+
+        .amount-field {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: var(--radius-sm);
+            padding: 0.3rem 0.6rem;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            animation: fadeIn 0.25s ease;
+        }
+
+        .amount-field[hidden] { display: none; }
+
+        .amount-field:focus-within {
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.1);
+        }
+
+        .amount-field label {
+            font-weight: 600;
+            letter-spacing: 0.03em;
+        }
+
+        .amount-field input {
+            width: 70px;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-family: var(--font-stack);
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .amount-field input::placeholder {
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* Duplicate account state */
+        .input-group.is-duplicate textarea {
+            border-color: rgba(239, 68, 68, 0.6);
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1), inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .dup-note {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #fca5a5;
+            padding: 0 0.25rem;
+        }
+
+        .dup-note[hidden] { display: none; }
+
+        /* Toast notifications (top right) */
+        .toast-container {
+            position: fixed;
+            top: 1.25rem;
+            right: 1.25rem;
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            width: min(360px, calc(100vw - 2.5rem));
+            pointer-events: none;
+        }
+
+        .toast {
+            pointer-events: auto;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.85rem 1rem;
+            background: rgba(25, 30, 38, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            border-left: 4px solid #ef4444;
+            border-radius: var(--radius-md);
+            box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.6);
+            animation: toastIn 0.3s ease;
+        }
+
+        .toast.warning {
+            border-color: rgba(251, 191, 36, 0.4);
+            border-left-color: #fbbf24;
+        }
+
+        .toast.hiding {
+            opacity: 0;
+            transform: translateX(20px);
+            transition: all 0.25s ease;
+        }
+
+        .toast-icon { flex-shrink: 0; margin-top: 2px; color: #f87171; }
+        .toast.warning .toast-icon { color: #fbbf24; }
+        .toast-body { flex: 1; font-size: 0.8125rem; line-height: 1.45; }
+        .toast-title { font-weight: 700; color: var(--text-primary); margin-bottom: 0.1rem; }
+        .toast-msg { color: var(--text-secondary); }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .toast-close:hover { color: var(--text-primary); }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(24px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
         /* Escalation Dropdown and Modal Styles */
         .escalation-select {
             background: var(--input-bg);
@@ -606,14 +755,23 @@
                 height: auto;
                 overflow: auto;
             }
-            
+
             .main-container {
-                grid-template-columns: 1fr;
-                gap: 1.5rem;
                 padding: 1rem;
                 height: auto;
             }
-            
+
+            .workspace {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1px auto;
+                height: auto;
+            }
+
+            .divider {
+                width: 100%;
+                height: 1px;
+            }
+
             .app-header {
                 padding: 1.5rem 1rem 0.5rem;
             }
@@ -622,7 +780,7 @@
                 height: auto;
                 min-height: 400px;
             }
-            
+
             .inputs-wrapper {
                 max-height: 50vh;
             }
@@ -645,6 +803,7 @@
     </header>
 
     <main class="main-container">
+      <div class="workspace">
         <!-- Left Panel: Inputs -->
         <section class="panel left-panel">
             <div class="panel-header">
@@ -666,6 +825,8 @@
             </div>
 
         </section>
+
+        <div class="divider" aria-hidden="true"></div>
 
         <!-- Right Panel: Preview -->
         <section class="panel right-panel">
@@ -689,7 +850,10 @@
                 </div>
             </div>
         </section>
+      </div>
     </main>
+
+    <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="false"></div>
 
     <!-- Escalation Modal Popup -->
     <div class="modal-overlay" id="escalation-modal">
@@ -750,15 +914,68 @@
             let modalCopyTimeout;
             let audioCtx; // Audio Context for notification sounds
 
+            const WINNINGS_OPTION = "R50 Sign Up Bonus used but with winnings";
+
             const STATUS_OPTIONS = [
                 "Customer used this account to contact us",
                 "Deleted account", "No real money deposit", "With real money deposit",
                 "With balance", "Not FICA", "FICA verified",
                 "R50 Sign Up Bonus Fully Used", "R50 Sign Up Bonus Partially Used",
+                WINNINGS_OPTION,
                 "R50 Sign Up Bonus Not Used", "R50 Sign Up Bonus Not Issued",
+                "R50 Sign Up Bonus Expired",
                 "R50 FREE BET Fully used", "Manually disabled", "Unfinished Registration",
                 "Bank Account Details Owner", "Using Someone Else’s Bank Account Details"
             ];
+
+            const CONTACT_OPTION = "Customer used this account to contact us";
+            const PARTIAL_OPTION = "R50 Sign Up Bonus Partially Used";
+            const BALANCE_OPTION = "With balance";
+            const BONUS_TOTAL = 50;
+
+            // Options in the same list cannot be selected together on one account
+            const EXCLUSIVE_GROUPS = [
+                ["No real money deposit", "With real money deposit"],
+                ["Not FICA", "FICA verified"],
+                ["Bank Account Details Owner", "Using Someone Else’s Bank Account Details"],
+                [
+                    "R50 Sign Up Bonus Fully Used", "R50 Sign Up Bonus Partially Used",
+                    WINNINGS_OPTION,
+                    "R50 Sign Up Bonus Not Used", "R50 Sign Up Bonus Not Issued"
+                ]
+            ];
+
+            let lastDupSignature = '';
+
+            // Toast notifications (top right)
+            const toastContainer = document.getElementById('toast-container');
+
+            function showToast(message, title = 'Invalid', type = 'error') {
+                // Replace an identical toast that is still visible
+                Array.from(toastContainer.children).forEach(t => {
+                    if (t.dataset.msg === message) t.remove();
+                });
+                while (toastContainer.children.length >= 4) toastContainer.firstChild.remove();
+
+                const toast = document.createElement('div');
+                toast.className = 'toast' + (type === 'warning' ? ' warning' : '');
+                toast.dataset.msg = message;
+                toast.setAttribute('role', 'alert');
+                toast.innerHTML = `
+                    <svg class="toast-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    <div class="toast-body"><div class="toast-title"></div><div class="toast-msg"></div></div>
+                    <button type="button" class="toast-close" aria-label="Dismiss">&times;</button>`;
+                toast.querySelector('.toast-title').textContent = title;
+                toast.querySelector('.toast-msg').textContent = message;
+
+                const dismiss = () => {
+                    toast.classList.add('hiding');
+                    setTimeout(() => toast.remove(), 250);
+                };
+                toast.querySelector('.toast-close').addEventListener('click', dismiss);
+                toastContainer.appendChild(toast);
+                setTimeout(dismiss, 4500);
+            }
 
             // 1. Audio Initialization and Notification Function
             function initAudio() {
@@ -809,18 +1026,16 @@
             function saveState() {
                 if (isRestoring) return;
 
-                const textareas = inputsWrapper.querySelectorAll('textarea');
                 const state = {
                     inputs: [],
                     modalText: modalTextarea.value || ""
                 };
 
-                textareas.forEach(ta => {
-                    const group = ta.closest('.input-group');
-                    const activeChips = Array.from(group.querySelectorAll('.status-chip.active')).map(c => c.textContent);
+                inputsWrapper.querySelectorAll('.input-group').forEach(group => {
                     state.inputs.push({
-                        value: ta.value,
-                        activeChips: activeChips
+                        value: group.querySelector('textarea').value,
+                        activeChips: group.order.slice(),
+                        amounts: Object.assign({}, group.amounts)
                     });
                 });
 
@@ -854,7 +1069,8 @@
                         data.inputs.forEach(inp => {
                             const value = inp && typeof inp.value === 'string' ? inp.value : "";
                             const chips = inp && Array.isArray(inp.activeChips) ? inp.activeChips : [];
-                            createInputGroup(value, chips);
+                            const amounts = inp && inp.amounts && typeof inp.amounts === 'object' ? inp.amounts : {};
+                            createInputGroup(value, chips, amounts);
                         });
 
                         if (typeof data.modalText === 'string' && data.modalText) {
@@ -900,6 +1116,8 @@
                 currentFormattedData = [];
                 copyTextString = "";
                 hasMismatchWarning = false;
+                lastDupSignature = '';
+                toastContainer.innerHTML = '';
 
                 modalTextarea.value = "";
                 escalationSelect.selectedIndex = 0;
@@ -930,17 +1148,144 @@
                 if (restoreFocus) btnReset.focus();
             }
 
-            function createInputGroup(initialValue = "", initialChips = []) {
+            function sanitizeAmount(value, max) {
+                let v = String(value).replace(/,/g, '.').replace(/[^0-9.]/g, '');
+                const dot = v.indexOf('.');
+                if (dot !== -1) {
+                    v = v.slice(0, dot + 1) + v.slice(dot + 1).replace(/\./g, '').slice(0, 2);
+                }
+                v = v.replace(/^0+(?=\d)/, '');
+                if (max !== undefined && v !== '' && parseFloat(v) > max) v = String(max);
+                return v;
+            }
+
+            function formatAmount(v) {
+                return String(v || '').replace(/\.$/, '');
+            }
+
+            function groupNumber(group) {
+                return Array.from(inputsWrapper.querySelectorAll('.input-group')).indexOf(group) + 1;
+            }
+
+            // Returns a message if `opt` cannot be selected on `group`, otherwise null
+            function findConflict(group, opt) {
+                for (const list of EXCLUSIVE_GROUPS) {
+                    if (!list.includes(opt)) continue;
+                    const clash = list.find(o => o !== opt && group.order.includes(o));
+                    if (clash) {
+                        return `“${opt}” can’t be selected together with “${clash}”. Unselect “${clash}” first.`;
+                    }
+                }
+                if (opt === CONTACT_OPTION) {
+                    const other = Array.from(inputsWrapper.querySelectorAll('.input-group'))
+                        .find(g => g !== group && g.order.includes(CONTACT_OPTION));
+                    if (other) {
+                        return `“${CONTACT_OPTION}” is already selected on Account ${groupNumber(other)}. Only one account can have it.`;
+                    }
+                }
+                return null;
+            }
+
+            function syncAmountRows(group) {
+                group.amountEls.partial.hidden = !group.order.includes(PARTIAL_OPTION);
+                group.amountEls.winnings.hidden = !group.order.includes(WINNINGS_OPTION);
+                group.amountEls.balance.hidden = !group.order.includes(BALANCE_OPTION);
+            }
+
+            function refreshLocks() {
+                inputsWrapper.querySelectorAll('.input-group').forEach(group => {
+                    STATUS_OPTIONS.forEach(opt => {
+                        const chip = group.chips[opt];
+                        const locked = !group.order.includes(opt) && !!findConflict(group, opt);
+                        chip.classList.toggle('locked', locked);
+                        chip.setAttribute('aria-disabled', locked ? 'true' : 'false');
+                    });
+                });
+            }
+
+            function setChip(group, opt, on) {
+                const chip = group.chips[opt];
+                chip.classList.toggle('active', on);
+                if (on) {
+                    if (!group.order.includes(opt)) group.order.push(opt);
+                } else {
+                    group.order = group.order.filter(o => o !== opt);
+                }
+                syncAmountRows(group);
+            }
+
+            function handleChipClick(group, opt) {
+                if (group.order.includes(opt)) {
+                    setChip(group, opt, false);
+                } else {
+                    const conflict = findConflict(group, opt);
+                    if (conflict) {
+                        showToast(conflict, 'Not allowed', 'warning');
+                        return;
+                    }
+                    setChip(group, opt, true);
+                    if (opt === PARTIAL_OPTION) group.amountEls.partial.querySelector('input').focus();
+                    if (opt === WINNINGS_OPTION) group.amountEls.winnings.querySelector('input').focus();
+                    if (opt === BALANCE_OPTION) group.amountEls.balance.querySelector('input').focus();
+                }
+                refreshLocks();
+                updatePreview();
+                debounceSave();
+            }
+
+            function buildAmountField(group, key, labelText, suffix, max) {
+                const wrap = document.createElement('div');
+                wrap.className = 'amount-field';
+                wrap.hidden = true;
+
+                const label = document.createElement('label');
+                label.textContent = labelText + ' R';
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.inputMode = 'decimal';
+                input.autocomplete = 'off';
+                input.placeholder = '0';
+                input.id = `amount-${key}-${group.id}`;
+                label.htmlFor = input.id;
+
+                input.addEventListener('input', () => {
+                    const before = input.value;
+                    let v = sanitizeAmount(before, max);
+                    if (max !== undefined && parseFloat(String(before).replace(',', '.')) > max) {
+                        showToast(`The remaining amount can’t be more than R${max}.`, 'Invalid amount', 'warning');
+                    }
+                    input.value = v;
+                    group.amounts[key] = v;
+                    updatePreview();
+                    debounceSave();
+                });
+
+                wrap.appendChild(label);
+                wrap.appendChild(input);
+                if (suffix) {
+                    const suf = document.createElement('span');
+                    suf.textContent = suffix;
+                    wrap.appendChild(suf);
+                }
+                group.amountEls[key] = wrap;
+                return wrap;
+            }
+
+            function createInputGroup(initialValue = "", initialChips = [], initialAmounts = {}) {
                 inputCount++;
                 const currentId = inputCount;
-                
+
                 const group = document.createElement('div');
                 group.className = 'input-group';
                 group.id = `group-${currentId}`;
+                group.chips = {};
+                group.order = [];
+                group.amounts = { partial: '', winnings: '', balance: '' };
+                group.amountEls = {};
 
                 const header = document.createElement('div');
                 header.className = 'input-header';
-                
+
                 const label = document.createElement('span');
                 label.className = 'input-label';
                 label.textContent = `Account ${currentId}`;
@@ -952,6 +1297,7 @@
                 removeBtn.onclick = () => {
                     group.remove();
                     reindexLabels();
+                    refreshLocks();
                     updatePreview();
                     debounceSave();
                 };
@@ -964,37 +1310,55 @@
                 textarea.id = `input-${currentId}`;
                 textarea.setAttribute('aria-label', `Raw data for Account ${currentId}`);
                 textarea.value = initialValue;
-                
+
                 textarea.addEventListener('input', () => {
                     updatePreview();
                     debounceSave();
                 });
 
+                const dupNote = document.createElement('div');
+                dupNote.className = 'dup-note';
+                dupNote.hidden = true;
+
                 group.appendChild(header);
                 group.appendChild(textarea);
+                group.appendChild(dupNote);
 
                 const chipsContainer = document.createElement('div');
                 chipsContainer.className = 'chips-container';
-                
+
                 STATUS_OPTIONS.forEach(opt => {
                     const chip = document.createElement('span');
                     chip.className = 'status-chip';
-                    
-                    if (initialChips.includes(opt)) {
-                        chip.classList.add('active');
-                    }
-                    
                     chip.textContent = opt;
-                    chip.onclick = () => {
-                        chip.classList.toggle('active');
-                        updatePreview();
-                        debounceSave();
-                    };
+                    chip.onclick = () => handleChipClick(group, opt);
+                    group.chips[opt] = chip;
                     chipsContainer.appendChild(chip);
                 });
                 group.appendChild(chipsContainer);
 
+                const amountRow = document.createElement('div');
+                amountRow.className = 'amount-row';
+                amountRow.appendChild(buildAmountField(group, 'partial', 'Remaining bonus', `/R${BONUS_TOTAL}`, BONUS_TOTAL));
+                amountRow.appendChild(buildAmountField(group, 'winnings', 'Winnings', `/R${BONUS_TOTAL}`, undefined));
+                amountRow.appendChild(buildAmountField(group, 'balance', 'Balance', '', undefined));
+                group.appendChild(amountRow);
+
                 inputsWrapper.appendChild(group);
+
+                // Restore saved selections (skipping any combination that is no longer allowed)
+                initialChips.forEach(opt => {
+                    if (STATUS_OPTIONS.includes(opt) && !group.order.includes(opt) && !findConflict(group, opt)) {
+                        setChip(group, opt, true);
+                    }
+                });
+                ['partial', 'winnings', 'balance'].forEach(key => {
+                    const v = sanitizeAmount(initialAmounts[key] || '', key === 'partial' ? BONUS_TOTAL : undefined);
+                    group.amounts[key] = v;
+                    group.amountEls[key].querySelector('input').value = v;
+                });
+                syncAmountRows(group);
+                refreshLocks();
 
                 if (!isRestoring) {
                     reindexLabels();
@@ -1056,6 +1420,10 @@
                 // Normalizing to lowercase for accurate mismatch detection across differing capitalizations
                 let normalizedName = originalName.replace(/\s+/g, ' ').toLowerCase().trim();
 
+                // Duplicate key: "name | id" from the first line (needs both parts)
+                const keyParts = firstLine.split('|').map(p => p.replace(/\s+/g, ' ').trim().toLowerCase()).filter(Boolean);
+                const dupKey = keyParts.length >= 2 ? keyParts.join('|') : null;
+
                 let formattedLines = [];
                 for (let i = 0; i < cleanedLines.length; i++) {
                     let line = cleanedLines[i];
@@ -1082,6 +1450,7 @@
                     rawDate: parseRegisteredAt(cleanedLines),
                     originalName: originalName,
                     normalizedName: normalizedName,
+                    dupKey: dupKey,
                     label: null,
                     originalIndex: 0,
                     isMismatch: false,
@@ -1175,20 +1544,61 @@
                 }
             }
 
-            function updatePreview() {
-                const textareas = inputsWrapper.querySelectorAll('textarea');
-                let rawRecords = [];
+            function buildStatusLines(group) {
+                return group.order.map(opt => {
+                    if (opt === PARTIAL_OPTION) {
+                        const a = formatAmount(group.amounts.partial);
+                        return a ? `${opt} R${a}/R${BONUS_TOTAL}` : opt;
+                    }
+                    if (opt === WINNINGS_OPTION) {
+                        const a = formatAmount(group.amounts.winnings);
+                        return a ? `${opt} R${a}/R${BONUS_TOTAL}` : opt;
+                    }
+                    if (opt === BALANCE_OPTION) {
+                        const a = formatAmount(group.amounts.balance);
+                        return a ? `${opt} R${a}` : opt;
+                    }
+                    return opt;
+                });
+            }
 
-                textareas.forEach(ta => {
-                    const group = ta.closest('.input-group');
-                    const activeChips = Array.from(group.querySelectorAll('.status-chip.active')).map(c => c.textContent);
-                    
-                    const record = processRecord(ta.value);
-                    if (record) {
-                        record.statuses = activeChips;
+            function updatePreview() {
+                const groups = Array.from(inputsWrapper.querySelectorAll('.input-group'));
+                const rawRecords = [];
+                const seen = {};          // dupKey -> account number of the first occurrence
+                const dupMessages = [];
+
+                groups.forEach((group, index) => {
+                    const num = index + 1;
+                    const dupNote = group.querySelector('.dup-note');
+                    const record = processRecord(group.querySelector('textarea').value);
+
+                    let isDup = false;
+                    if (record && record.dupKey) {
+                        if (seen[record.dupKey] !== undefined) {
+                            isDup = true;
+                            dupMessages.push(`Account ${num} has the same details as Account ${seen[record.dupKey]}.`);
+                            dupNote.textContent = `Duplicate of Account ${seen[record.dupKey]} – not shown in the preview`;
+                        } else {
+                            seen[record.dupKey] = num;
+                        }
+                    }
+
+                    group.classList.toggle('is-duplicate', isDup);
+                    dupNote.hidden = !isDup;
+
+                    if (record && !isDup) {
+                        record.statuses = buildStatusLines(group);
                         rawRecords.push(record);
                     }
                 });
+
+                // Toast once each time a new duplicate situation appears
+                const signature = dupMessages.join('|');
+                if (signature && signature !== lastDupSignature) {
+                    showToast(dupMessages.join(' ') + ' It won’t appear in the Live Preview.', 'Invalid – duplicate account');
+                }
+                lastDupSignature = signature;
 
                 currentFormattedData = sortAndLabelAccounts(rawRecords);
                 hasMismatchWarning = detectMismatches(currentFormattedData);
